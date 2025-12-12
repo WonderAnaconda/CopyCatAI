@@ -1,0 +1,107 @@
+I recently came across a Reddit post aiming to debunk the myth of moving average crossovers as a valid trading strategy via a backtest. This inspired me to blow the dust off a couple great books and lay out the answer to the question every trader asks themselves sooner or later: why do they not work?
+
+Press enter or click to view image in full size
+
+Many traders begin their journey with moving average (MA) crossovers. The idea seems intuitive: when a short-term average crosses above a long-term average, it must signal an uptrend; when it crosses below, it must signal a downtrend. Yet from a signal-processing standpoint, this strategy has deep flaws. Unless you understand the mathematics behind moving averages and the nature of the market you are trading, crossovers are more likely to mislead than to generate reliable profits.
+
+Let’s break down the problems, the math behind lag, and some possible refinements that make sense in certain markets.
+
+The Problem of Lag
+Every moving average is a smoothing filter. It reduces noise in the price but does so by looking back at a window of past data. That backward-looking nature introduces lag.
+
+For a simple moving average (SMA) with length N, the effective lag is about N/2 periods.
+A 20-period SMA lags price by roughly 10 bars.
+A 200-period SMA lags by about 100 bars.
+Press enter or click to view image in full size
+
+Source: https://trendspider.com/learning-center/moving-average-crossover-strategies/
+When you compare two moving averages, for example a 20 versus 200, the crossover event happens only after both lagged signals finally converge. The trigger therefore lags real market turning points by nearly the full delay of the slower average. In our example, you are effectively trading a signal that occurs about 90 to 100 bars late.
+
+What a Crossover Actually Implies
+If you use a moving average crossover as both entry and exit, you are making an implicit assumption: that the market is moving in a cycle whose period is at least twice the lag of your signal.
+
+Here is why:
+
+Your entry comes after a lag of about L.
+Your exit also comes after a lag of about L.
+To capture any part of the move, the cycle length of the market must be at least 2L.
+For example, with a 20/200 crossover, if the slower leg lags by around 100 bars, then you need the underlying cycle of price swings to be at least 200 bars long. Otherwise, the trade will either capture too little of the move or miss it entirely.
+
+That assumption is rarely justified if you only rely on the moving averages themselves. This is why pure crossover systems are unreliable: they presuppose structure in the market that may not be there.
+
+SMA, EMA, and Filter Alternatives: A Lag Perspective
+Traders often switch from SMAs to EMAs because EMAs react faster. While this is true, the improvement is limited.
+
+SMA: Uniform weights, lag ≈ N/2. Example: SMA(20) ≈ 10 bars, SMA(200) ≈ 100 bars.
+EMA: Exponentially decaying weights, lag ≈ N/3. Example: EMA(20) ≈ 6–7 bars.
+Both are low-pass filters: they smooth data but always introduce lag. Other filters offer better trade-offs:
+
+Low-pass filters (Butterworth, SuperSmoother): Smoother than SMA/EMA with ~30–50% less lag at the same cutoff frequency.
+High-pass filters: React almost instantly (lag ≈ 0–1 bar), but are very noisy. Useful for cycle detection, not trend following.
+Roofing filters (high-pass + low-pass): Isolate tradable mid-frequency cycles. Typical lag is just 1–3 bars relative to the cycle, far less than SMA or EMA.
+In short:
+
+SMA: blunt, heavy lag.
+EMA: faster but still delayed.
+Optimized low-pass: less lag for same smoothing.
+High-pass: near-zero lag, but noisy.
+Roofing: best balance, low lag with cycle focus.
+This shows why simple moving averages are such poor tools: there are filter designs that deliver smoother outputs with far less delay.
+
+When Crossovers Can Work: Cyclical Assets
+Press enter or click to view image in full size
+
+The story changes if you trade markets with inherent cyclicality. Unlike broad stock indices or individual equities, many commodities display strong, regular cycles tied to physical supply and demand.
+
+Agricultural commodities such as corn, wheat, and soybeans have planting and harvest seasons.
+Energy commodities such as natural gas and heating oil follow weather-driven consumption cycles.
+Industrial commodities such as copper and aluminum often track inventory and manufacturing cycles.
+Because these assets have recurring rhythms, it is more reasonable to expect dominant cycles of a certain length. If the cycle period is significantly larger than your crossover lag, the strategy can sometimes capture usable signals. In other words, context matters. What is nonsense on an equity index may be viable in soybeans.
+
+How to Estimate Market Cycles
+The key refinement is to only trade a crossover when the current dominant cycle of the market is longer than your signal’s round-trip lag. To do this, you need tools to estimate the period length of price oscillations.
+
+Two common approaches:
+
+Autocorrelation
+Measure how the price correlates with lagged versions of itself.
+Peaks in autocorrelation indicate repeating structures.
+From this, you can infer likely cycle lengths.
+2. Hilbert Transform
+
+A signal-processing tool that extracts the instantaneous phase and frequency of a time series.
+By tracking the change in phase, you estimate the instantaneous period of the price cycle.
+John Ehlers pioneered its use in trading, showing how to build adaptive filters that respond to the market’s dominant cycle in real time.
+With these methods, you can decide whether the crossover is worth acting on. If the estimated period is at least twice your lag, the trade has theoretical justification. If not, ignore the signal.
+
+Adaptive Filtering: Beyond Static Averages
+Ehlers’ work provides a more robust way to handle market signals. Instead of fixed-period averages, adaptive filters adjust to the dominant cycle of the data. Examples include the MESA Adaptive Moving Average (MAMA), the Autocorrelation Periodogram (ACP), and roofing filters.
+
+The advantage:
+
+When the market cycle shortens, the filter speeds up.
+When the cycle lengthens, the filter slows down.
+This adaptive approach minimizes lag while keeping noise reduction. It also directly addresses the flaw of arbitrary lookback periods.
+
+Practical Takeaways
+Pure crossovers are flawed. The lag is too large, and without context, you are trading ghosts.
+EMA versus SMA matters, but only at the margin. EMAs lag less, but they do not fix the structural problem.
+From a lag perspective: SMA lags by half its length, EMA by about one third, optimized low-pass filters by 30–50% less, high-pass by almost zero, and roofing filters by just 1–3 bars. High and low pass filters are objectively superior to SMA/EMA by design.
+Know your asset. Commodities are more cyclical than equities. A soybean crossover may have justification where an S&P 500 crossover does not.
+Measure cycles. Use autocorrelation or Hilbert transforms to check whether the dominant cycle period exceeds your crossover lag.
+Consider adaptive methods. John Ehlers’ adaptive filters are worth studying if you want to keep lag under control while staying aligned with market structure.
+Further Reading
+For the interested, I can warmly recommend John Ehler’s books on the topic. They do require some enthusiasm for the math to fully appreciate the content but are absolutely worth it. He delivers a fresh, grounded and well explained perspective on the topic you will rarely find in the trading guru scene, for example. And for the dedicated searcher, they are available for free on the internet.
+
+Conclusion
+Moving average crossovers have become a rite of passage for new traders. They are simple, visual, and promise trend detection. But under the hood, they are crippled by lag. Trading them blindly assumes that markets cycle in predictable rhythms that are at least twice as long as your signal’s delay. In equities, this assumption rarely holds.
+
+In commodities and other cyclical assets, however, the logic may have a foundation, provided that you confirm the dominant cycle length supports it. Adaptive cycle estimation tools such as autocorrelation, Hilbert transforms, and advanced filter designs allow you to separate valid signals from noise.
+
+The lesson is clear: moving average crossovers are objectively inferior to other filters smoothing out lag. There is no good reason using them over something like a roofing filter. And even with those superior filters, you still need the right assets and the right context confirmed by other indicators.
+
+If you liked this article, you are probably going to love this one. It’s about the most effective indicator I found in 5 years of full time trading, which is giving me the most reliable and high value signals.
+
+If you found this information useful, feel free to leave a comment or clap for it! Thank you for your attention and have a great day.
+
+Disclaimer: The information provided is for general informational and educational purposes only. It should not be considered financial, investment, or trading advice. Markets are unpredictable, and past performance is not indicative of future results. Always conduct your own research and consult with a qualified professional before making financial decisions. Links displayed might be affiliate links and I might earn a commission if you purchase through them.

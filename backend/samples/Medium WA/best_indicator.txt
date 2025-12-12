@@ -1,0 +1,182 @@
+Billions of dollars are flowing in the financial markets every day, but not all are seen, not all observed by simple retail traders. The very best information is hidden. It must be inferred with anatomic precision, revealing how the billions flowing in the shadows of the markets silently shape its path. Today, let’s look at my favourite — and probably one of the most powerful predictive indicators out there: options flow.
+
+It’s long known and well documented how flows in the options market contain information with predictive value for the underlying assets, but with the advent of 0 DTE trading, those flows are becoming a powerful tool, even for daytrading.
+
+This is about seeing support and resistance BEFORE they form, before price has even reached the levels. Stay with me until the end of the article and I promise you won’t regret it.
+
+Options? What’s that?
+Options are my favourite derivative by far. They are like the son I always wanted, but never had. Not really, but you get the idea.
+
+They are incredibly rich in value and versatility and can be used for detailed risk management. If you’re totally unfamiliar with them, I’d recommend diving deeper into the topic as it will make you a better trader overall. I will give a brief, surface level breakdown here, so you get the gist. If you’re already familiar with options as a derivative and their inner workings, feel free to skim ahead!
+
+Options basically work like insurance: if you purchase an option, you have:
+
+the right, not the obligation (this is important!)
+to purchase (=Call options) or sell (=Put options) the underlying asset (e.g. SPY)
+at a defined price, called strike price (e.g. $600)
+up to a certain point in time (the expiration date).
+Here, 1 options contract usually controls 100 shares of the underlying in the case of stocks, ETFs or indices. That means you purchase 1 option and gain the right to buy/sell 100 shares, not just 1.
+
+You can now maybe already see how that is useful: if you think the market might collapse tomorrow but you are not sure, you might want to just purchase the OPTION to sell at the prices of today, even when the market drops tomorrow. In that case, you would want to buy a PUT option with a strike price around today’s asset price and an expiration date far enough out to cover the period you’re worried about.
+
+Without going into too much detail here, there’s models that tell you how much an options contract should cost, based on factors like stock price, time to expiration and volatility expectations. Out of those models come the options price and some characteristic values for the options contract called ‘greeks’, namely delta, gamma, vega, theta and rho being the most popular ones.
+
+To fully understand how and why the methods I am going to describe work, it’s useful to read up on those and understand where they are coming from.
+
+A very brief overview over the 2 main ones we are going to be using would look something like this:
+
+Delta
+the rate of change of the options price given a $1 change in the underlying,
+e.g. delta of +0.5 means if the underlying moves by $1, the option price changes by $0.50
+Think of this as equivalent in stock shares: a 0.50 delta option is equivalent to directional exposure of 50 shares of stock.
+Gamma
+the rate of change of Delta (yes, the one we just talked about!) given a $1 change in the underlying
+if the underlying moves by $1, delta pushes its price and gamma pushes its delta,
+e.g. with a gamma of 0.03, it might now have a delta of only 0.47, reducing how much the option price reacts to price changes in the underlying (or increasing)
+Gamma is higher, the closer the strike price to the price of the underlying. This relation intensifies as the option gets closer to expiration.
+For completeness sake: vega is the sensitivity towards volatility expectations, theta is the option price change depending on time value and rho is related to interest rates. The interplay of all those is defined in models like the Black-Scholes-Merton model via partial differential equations.
+
+Press enter or click to view image in full size
+
+Black-Scholes Equation
+Understanding all that is NOT required to make use of the practical implications of it, though and is just provided for the interested as additional context.
+
+One more thing that comes in handy to know: the further in-the-money an options is, the higher its delta. In-the-money simply means that the option is intrinsically worth something: a call option has intrinsic value when the strike price is lower than the current underlying price, since it gives you the option to buy the stock at that lower price. A put option has intrinsic value if its strike price is higher than the current underlying price since it gives you the option to sell at that higher price. The more intrinsic value an option has, the higher its delta.
+
+Now you are equipped with the basics to get the gist of what we’re talking about and can officially call yourself a finance geek.
+
+Delta-Gamma-Hedging
+Market makers buy and sell all the time, providing liquidity for people to trade against. That’s why you don’t have to wait until someone somewhere is wiling to trade with you but you can trade against the market maker immediately instead.
+
+While doing that, they don’t want exposure of their own to not be exposed to price risk. They make money off the bid/ask spread and not price moving. This is called ‘staying delta neutral’.
+
+Press enter or click to view image in full size
+
+A classic hedge. Source: Google Images
+In order to achieve that, they need to hedge, aka balance out the exposure that they took on. If you buy a stock from a market maker, they are implicitly short the stock now, since they sold it to you. So they need to get long exposure from somewhere to balance things out. That might not always happen immediately and a small temporary exposure is fine. Maybe someone else wants to sell a stock now so they get rid of their implicit short like that! But if their inventory is becoming too imbalanced, they will hedge.
+
+Imagine a market maker has a delta exposure of +0.5 that they want to get rid of and a gamma of +0.03. Since the multiplier of 100 applies, they sell 50 shares and are now delta neutral … right? Maybe! Maybe not.
+
+What happens if price moves? We know gamma effects delta then, so the market maker is not fully hedged anymore. Now, their delta might be 0.53 (increased by the +0.03 gamma) and they are not fully hedged. They need to hedge again, because of the gamma. This is called delta-gamma-hedging.
+
+Take note of the fact that their very selling of the 50 shares for hedging initially might also move price already, which can fuel a feedback loop.
+
+Putting it to Practice
+Now you know that holding an options inventory necessitates continuous hedging when price moves.
+
+If we look at market makers as a whole and we see their inventories combined, we can also understand that depending on where price moves, it might trigger more or less directional hedging pressure, either bullish or bearish.
+
+Press enter or click to view image in full size
+
+Delta exposure by strike, Source: https://www.gexbot.com/docs#dexladder, 22.09.2025
+What you see above is the net delta exposure by strike. We arrive at it for a given strike by multiplying the put option’s delta by its open interest and the call option’s delta by its open interest respectively and adding them up.
+
+A simple example: at strike S, there are 100 put options with a delta of -0.5 and 110 call options with a delta of +0.5. So the net exposure there is: (100*(-0.5)) + (110*0.5) = 5 delta.
+
+The problem is … that this information is practically useless. Directional hedging is done fast and we can almost never make trades based on these flows.
+
+What we can however use is the gamma exposure, which does not show directional exposure from delta but instead sensitivity to price changes from gamma, telling you about the intensity of the hedging flows to anticipate.
+
+Because if price moves by just $1, ALL of the market maker’s options change in delta, requiring them to re-hedge.
+
+We can simply build the gamma exposure by strike in the same manner as the delta ladder and it’s called the gamma ladder or convexity ladder:
+
+Press enter or click to view image in full size
+
+Convexity Ladder, https://www.gexbot.com/docs#convexityladder, 22.09.2025
+Now imagine the majority of their inventory forces the market makers to SELL in order to hedge when price moves DOWN … a vicious cycle starts where they sell into dips and buy into rips! This is called negative gamma because it occurs when the net overall gamma exposure of the market maker is negative.
+
+Conversely, in a positive gamma environment, market makers buy into weakness to hedge and sell into strength. This dampens volatility and stabiblises price.
+
+This exact dynamic of:
+
+negative gamma causing hedging flows to reinforce price moves, making it gain momentum and
+positive gamma causing hedging flows to dampen price moves, causing it to lose momentum
+is present intraday as well and THAT is where the value lies!
+
+Since the reason for this is not so easy to grasp without a deeper understanding of options, I went ahead and built a little playground for you to experiment with and explore this visually.
+
+You can set the price of the underlying, a put and a call option and visually understand how price changes effect trader’s exposure, market maker’s exposure and resulting hedging pressure:
+
+Gamma playground 2
+Explore math with our beautiful, free online graphing calculator. Graph functions, plot points, visualize algebraic…
+www.desmos.com
+
+You can clearly see how gamma (dotted) is shaped like a mole hill and how delta exposure is sigmoid in shape relative to the underlying price.
+
+On a side note: this dynamic of gamma related hedging flows is what majorly contributed to the gamma squeeze in GME (GameStop), so it’s great to appear smart with on parties!
+
+What We Can’t See
+While knowing the gamma exposure by strike from multiplying option gamma by open interest and netting out puts and calls is nice as a starting point, there is a problem with it. Open interest is only released once per day and not continuously updated. That means we know where we stand at the open, but from then on, we are blind.
+
+What I did not tell you so far is that an options delta is more sensitive to changes (higher gamma) when it is closer to expiration. This makes sense intuitively if you consider that an option’s value is mainly composed of two factors: the underlying price right now and the expectation of volatility until it expires. If it has little time left to expire, volatility expectations tend to not matter as much anymore and price of the underlying becomes a much larger factor. Thus its sensitivity to price moves — aka gamma — increases.
+
+This becomes even more important when we take into consideration that the share of 0DTE option trading volume (options that expire on the same day) has dramatically increased over the last years to well over 50%! That means there is a LOT happening intraday which we need to be aware of, otherwise we are trading on old information. Luckily, there is a solution.
+
+Intraday Order Flow Classification
+The question to solve is this:
+
+How can we know which exposures market makers have at any given point in time?
+
+This is where order flow classification comes in. See, we cannot directly observe the market maker’s inventory but we can infer it by what we can see: options trades taking place in real time.
+
+There reasoning used is to look at the price at which the trade was made: if it’s closer to the bid, we assume it’s a sell, if it’s closer to the ask we assume it’s a buy. This is not perfect or correct 100% of the time but a reasonably good assumption to work with, with 80–90% accuracy.
+
+So if we see a transaction for $1.00 when the option was quoted at $1.00/$1.01 before, we can infer the trader went short on the option and the market maker now implicitly is long. That way, we can update our open interest based gamma exposure dynamically throughout the trading day and work with up-to-date data!
+
+Putting It All Together
+You’ve made it far already. Let’s take a deep breath before we head into the final moments of your alpha-less life.
+
+Inhale.
+
+Exhale.
+
+Good. Now, let’s continue.
+
+For illustration and visual aid, let’s bring back the gamma ladder or convexity ladder from before:
+
+Press enter or click to view image in full size
+
+How to make money with this now? It’s less about immediate direction but more so about the ‘slope’ of the playing field. Simply:
+
+In a falling volatility environment (most common, calm markets):
+negative convexity attracts accelerates momentum when price is moving towards it
+positive convexity stalls price when it’s moving towards it
+In a rising volatility environment (panic onset):
+negative convexity stalls
+positive convexity accelerates momentum
+A simple look at VIX or net overall gamma exposure can tell you in which regime we are.
+
+What Makes It Special
+This is the single most powerful indicator I have come across in my trading career so far, which gives signals tradable manually by humans.
+
+What is so special about it is that it is not derived from some technical analysis, moving average, Ley Line astrology mix — but on real, cold, hard, real-time cash flows. There is no subjectivity in the data, no random parameters to tune for. It simply shows you what will need to happen regarding market maker’s hedging flows, when price moves. That’s as pure of a signal as you can get.
+
+As you can maybe see, I am a big fan of option flow based metrics. Personally, I have had great results with those insights. There are also plenty of scientific papers documenting the dynamics outlined in this article are playing out in practice. Few of them are focused on intraday trading so far though, as the huge increase in popularity of 0 DTE options is a more recent one. That’s why I’m working on a study showing the predictive power contained in those signals in particular for short time frames.
+
+There’s More
+So how do you get access to this information in real time now? Do you need to get a data feed, write optimised code to process the real time streaming and then aggregate information from index and index futures options to get useful results? Thankfully not.
+
+There is a platform that does all this for you with exceptional grace: GEXBot. I have personally used them for almost a year now and couldn’t be happier with the results. They even integrate their information as indicators into popular charting platforms like SierraChart, MotiveWave, NinjaTrader and ATAS so you don’t have to switch contexts and have everything in one place. On top of the tools we discussed, they offer many more similar ones, all derived from real options flows, equipping you with a well rounded suitMy .
+
+Press enter or click to view image in full size
+
+My ATAS-setup with the GEXBot indicator
+Beyond that, they offer a community Discord with many knowledgeable people helping you understand further and help with any questions. To me, it’s a really rare sanctuary of knowledge that has greatly improved my trading.
+
+If you want to give them a try, I have even better news for you:
+
+You get 50%(!!) off on your first payment by using code WEALTHACADEMY!
+
+Neither the article or me are sponsored by them, so you can be certain that everything I said is my full and honest opinion.
+
+Feel free to check them out here: gexbot.com/?via=wealthacademy
+
+Closing Notes
+I work on delivering the insights to you that I wish I had when I started trading, so you have it easier.
+
+If you found value in this article, that makes me really happy. You can show me by leaving a clap or a comment! Also should you have any other topics you’d like me to write about, you can let me know too.
+
+Thank you for your attention and have a great day!
+
+Disclaimer: The information provided is for general informational and educational purposes only. It should not be considered financial, investment, or trading advice. Markets are unpredictable, and past performance is not indicative of future results. Always conduct your own research and consult with a qualified professional before making financial decisions. Links displayed might be affiliate links and I might earn a commission if you purchase through them.

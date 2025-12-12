@@ -1,0 +1,93 @@
+In this previous article we explored how order book imbalances can forecast price moves in the very short term.
+
+The fundamental concept is:
+
+If liquidity is vanishing from one side of the order book, price movement in that direction becomes statistically more likely.
+
+This is used by market makers (as micro price) and widely documented in scientific research. But is the edge big enough to trade it after accounting for spread, slippage, fees, and commissions?
+
+That’s what I want to find out, so I figured I’d take you with me on that journey and show what goes through my head on a normal Tuesday afternoon. So grab a cup of tea and let’s…
+
+Build A Money Printer
+This is going to be the first part of a series where we build a scalping bot based on statistically proven insights that carry alpha. We are aiming to combine such signals and use them as confirmation for each other to create the highest possible quality entry and exit signals to ultimately be profitable after accounting for costs. When that happens, I’m probably going to take the series offline and license the bot, so enjoy it while you can!
+
+The challenge lies not even in finding alpha generating signals — there are plenty of those around—but rather in executing on them in a way that leaves you with net profit. Since academia in general doesn’t concern themselves with the pragmatic reality of our world (they’d not be called ‘researchers’ but ‘millionaires’ otherwise), it’s upon me to take on that task.
+
+That can certainly mean that some research leads us astray, claiming to contain alpha when it actually only is valuable in a self-serving sense and to farm citations, nothing of use to those interested in making money. Nevertheless, there is research that does in fact contain practical value, one reason I know that is having conducted some myself. Which leads us to the most important foundational principle: never trust anyone’s results, create your own. Trusting on some paper to tell you what does and does not have edge would be delusional. Therefore, whenever possible and feasible, I conduct my own research, built from scratch and working with the raw data as input.
+
+Now some might ask: why scalping? Why not swing trading or something else? In order to avoid repetition, let me point you to the answer to that question.
+
+With that out of the way, let’s get started.
+
+The Toolset
+We are going to be building our bot on NinjaTrader 8.1 in C#, because it offers good enough speed and a platform that can handle high frequency execution decently well, at least in the dimensions realistically feasible for retail infrastructure. The data feed is going to be CQG: although feeds like Rithmic have higher tick fidelity, which would be desirable, the stability of CQG takes priority of this for the time being.
+
+The Composition
+In order for our bot to be functional, we need to account for several parts, which deserve special attention of their own each:
+
+The Signal. How the bot derives entry and exit signals is essential to its functioning for obvious reasons. This is the core piece that can be most tinkered with and optimised when we do find edge.
+The Entry & Exit Logic. As the name suggests, this is about when to enter and exit, meaning which signal thresholds to act on, whether to have take profit, stop loss, trailing stop, time based stop etc. Notably, risk management rules should not be the thing that makes the bot profitable but that enhances an existing edge. So we only optimise these when we have a statistically meaningful edge. The thresholds for entry/exit are the only parameters that allow discretion on the way to profitability here.
+The Order Management. Here I include which types of orders we use to get in and out of positions as well as their interplay. Think of limit orders on the active or passive side of the book, market orders, OCOs, conditions and timing of cancellations of each of those, and so forth. Managing those in a manner aligning with our intended logic can be challenging due to the fast paced environment.
+As you can maybe see already, it’s not just a matter of ‘let’s code it up real quick’ but deserves some degree of management and planning — at least if you want to do it right and not fall flat on your face in a production environment. If you set rules for automation in stone, they better be good.
+
+The Center Piece — The Signal
+The heart of our bot is obviously the algorithm that drives the signal generation. For that we will revisit the idea explored in the article mentioned at the start: order book imbalances and their predictive value.
+
+For this version, we will implement a methodology orienting itself on the one used by Cont. et al in their 2010 paper. In order to not overload with too many technical details, here is the rough outline:
+
+Over 10 seconds, we aggregate changes to the order book.
+We are considering +-5 levels of depth.
+Events are counted in the following manner:
+Ask side liquidity added & bid side liquidity removed contributes negatively to our value, ask side liquidity removed & bid side liquidity added contributes positively to our value. So to put it visually: liquidity added above price or removed below = bearish, vice versa bullish.
+Depending on where the event takes place in terms of distance from the best bid/ask, we weigh it so that further out levels have a smaller impact.
+Price moves count as a complete removal of all liquidity from the previous state and an adding of the liquidity around the new price.
+The resulting numerical aggregate is decayed over time with a half life of about 2 seconds, so more recent changes have a greater numerical impact.
+We normalise the resulting value by total liquidity observed, clamping it to [-1, +1], so it’s nice and interpretable.
+This conceptual approach can be labeled GOBI — generalised order book imbalance since we generalise the top-of-book concept to a variable depth. Given we are dealing with liquidity levels, I’m sure there is a good pun hidden in that, but since I’m not interested enough to find it right now, that’s left as an exercise to the reader.
+
+There is a great deal of parameters that can be optimised here and that deserve consideration. E.g. why 10 seconds aggregation, why 2 seconds half life time and so on…
+We just go with those initial values for now and can come back to adjust them later if we see fit. Hyperparameter optimisation — and the associated risk of overfitting in the process — deserve their own consideration and would exceed the scope of this article for now.
+
+Now we have a value that is >0 if we have a bullish signal, <0 for a bearish one, great!
+
+The Entry & Exit Logic
+How do we put our newly won wisdom into action now?
+
+Picking a Threshold
+The challenge is that a value greater or smaller than 0 means we should go long or short. Cont et al found (and it’s natural intuition too) that too small of an imbalance does not qualify for a proper signal and has little predictive value. So we want a threshold to look out for. When that is crossed, we enter. Else, we wait.
+
+This is where academia leaves us to our own judgement already, since values like that are not widely provided. There are sources suggesting 1/3 as a value but ultimately, this will have to be left to our own discretion.
+
+Notably, higher imbalances should correspond to a stronger effect which can either manifest in higher reliability of the signal or a greater expected pricing effect. Either way, it should improve the expected value of the trade taken as a result of following the signal. So this can be our first lever to tune: higher threshold = fewer, but (hopefully) better signals.
+
+Configuring Risk Management
+Usually I like to just let the signals run on their own first, no TP, no SL, no trailing stop. That way I can really see what the distribution of returns looks like in a vanilla setting, undistorted by arbitrary thresholds.
+
+From there, assuming we have an edge, we can make adjustments to see which kind of risk management rules improve our edge, e.g. which losers don’t comeback, how far winners go into drawdown before materialising profit.
+
+So this will be our first version: no safety net and no limit to the upside.
+
+The Order Management
+The novice does not even concern themselves with this. Market order in, market order out, right? What’s the big deal? That’s how you burn money, not print it. If you cross the spread on every trade twice, even before fees and commissions, you are making donations to the market maker, nothing more, nothing less. We want to consider alternatives to this:
+
+The first idea we should have to limit slippage at least is to use a limit order on the active side of the book. That means when we have a bid/ask quote of 100/101, instead of placing a market order and potentially getting filled at 102 or 105 or 110 on our buy, we submit a limit order at 101, signaling we don’t want to pay more than that to enter. This might mean we do not get filled and price runs up without us, but that’s the price we need to be willing to pay to avoid gruesome slippage consistently.
+To even further reduce costs, we want to avoid crossing the bid/ask spread as much as possible. Luckily, there is a way to do this. Instead of placing our order at the active side of the book, where our market order would be filled without slippage, we can place it either inside the spread or even on the passive side of the book. So instead of submitting our limit order at 101, we submit it at 100, hoping price will move towards our order. This again comes at the risk of not getting the fill and price moving up without having a position open but saves you the burden of having to cross the spread on entry. We can even do this on exits as well, although we do want to be much more selective with that here to not compromise our risk management here.
+Let’s look at a simple example. We assume we are trading NQ with a spread of 2 ticks, fees of 1 tick worth and a slippage of 0.5 ticks on average.
+
+Market in, market out yields: 2 ticks from the spread, 0.5 ticks from slippage on entry and exit = 5 ticks, plus another 1 tick from fees works out to 6 ticks. So you need to make at least 7 ticks on average to even be profitable.
+Active limit in, market out. Same idea, but you save 0.5 ticks from slippage on entry on average, meaning you have costs of 5.5 ticks and only need 6 on average to be profitable.
+Passive limit in, market out. You save 2 more ticks by not having to cross the entry spread, if you don’t get the trade as a result, you don’t lose anything. Now you have costs of 3.5 ticks and need only 4 ticks on average to be profitable on the trades that you do catch.
+As you can see, those tricks can help significantly reduce the actual edge your signals need to provide in order to derive value from them. Going from 7 ticks down to 4 is roughly a 43% reduction.
+
+It should be said that in my view, those considerations only really make sense if the costs in relation to the trade result are meaningful. Logically, you don’t need to worry about this if you build a swing trading bot, making one trade a day since the magnitude of your PnL overshadows the cost vastly.
+
+The Bot In Action
+Now I gave you a great outline of what we’re building, how and why. But I lied to you. I said I’d be building the bot alongside writing the articles, but that’s not entirely true. Actually, as I’m writing this I already have built everything described here. It’s live right now. And I’m sure you are eager to know about the results… but you will have to exercise patience, for that will be revealed in the next article of the series!
+
+To not leave you high and dry now (and to tease your curiosity even further), here’s a little treat for you nonetheless:
+
+Press enter or click to view image in full size
+
+Thank you for your attention and see you next time!
+
+Disclaimer: The information provided is for general informational and educational purposes only. It should not be considered financial, investment, or trading advice. Markets are unpredictable, and past performance is not indicative of future results. Always conduct your own research and consult with a qualified professional before making financial decisions.

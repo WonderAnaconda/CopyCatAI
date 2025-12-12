@@ -1,0 +1,52 @@
+Day trading is an art and a craft that can lift you from poverty to luxury. But like with every craft, you need the right TOOLS to succeed. And it’s not the ones everyone keeps recommending you. Keep reading and find out which hidden tricks the professionals use.
+
+Problem — accurate, fast data
+Imagine trading to be like driving a car, an extremely fast sports car. But your windshield is solid black. You don’t know what’s ahead of you. Kinda scary, no?
+
+Press enter or click to view image in full size
+
+Black windshield
+Common trading platforms and technical analysts will tell you to use past price action to predict what comes next, essentially hoping that the road ahead looks like the road behind you. That’s using the rear mirror to trade — looking behind you to guess what’s in front. Admittedly better than nothing but certainly not good enough. Just because price has bounced off this support 2 times now, doesn’t mean it will do so again. And just because we haven’t seen a major bear market, doesn’t mean there’s none ahead.
+
+Thankfully, there’s something better. While you can’t predict the future, you can however know what’s going on RIGHT NOW. You want to at least look out the driver’s window instead of just the rear view.
+
+Against common assumption, this is usually NOT what’s displayed by common charting tools. Platforms like Tradingview usually aggregate price action over some time period and then display it to you instead of sending you the updates as soon as they happen. This saves bandwidth and is usually enough for slow paced swing trading. But what doesn’t seem like much of a concern for longer time analysis becomes a critical detail in fast paced day trading and scalping.
+
+Tick data
+Knowing exactly what price did at which point in time is crucial. Because tick data displays every single trade with its time, size and price, it can be essential to understand market behavior. Tick charts or footprint charts — advanced charting modes used by professionals to gain further insight — are even only POSSIBLE with proper tick data available. Aggregating data is sort of like needing glasses and trading without them. Everything gets blurry and smeared out over time.
+
+Not only that, but your client side orders can only be triggered with a delay too, possibly effecting at which prices you get filled. Because by the time the price info reaches you, the actual price might be somewhere else already, much to your dismay.
+
+Market depth
+The other type of data not commonly accessible to the novice trader is market depth. In contrast to trade data, which tells when and where which trades happened, market depth tells you where liquidity sits in the order book. At every price level, there’s limit orders waiting to be executed when price gets there. This information is not static however and liquidity dynamics in the order book shift quickly, often in sub-second timeframes.
+
+While relying too much on the exact distribution of liquidity in the order book can be misleading, having a rough idea of where traders are positioned can be hugely helpful in trading. This will also enable you to see manipulation techniques in action like order book spoofing — placing and cancelling of big orders to influence algorithms governing price action.
+
+Now that we understand that real time tick data and market depth is essential, let me show you how to get them.
+
+Data providers and subscriptions
+There’s multiple providers that offer dedicated data feeds for the instruments you’re trading, for example Rithmic, CQG or DxFeed. Unlike a charting platform or a broker, they specialise solely on offering data in a fast and reliable way. While some also offer routing your trades through their infrastructure, usually data provision is their bread and butter.
+
+Fundamentally, there’s three different factors to pick a data feed that suits your needs:
+- Which assets do you want to trade?
+- Which exchanges do you want to trade them on?
+- Which level of market depth do you want?
+
+For the first two questions the only thing to be said is to make sure to get the data from all relevant exchanges that your instrument trades on. So for example if you trade a futures contract which trades on exchange A and B, it’s usually a good idea to get a data package that includes them both, so you always get the best actual price data available.
+
+As for market depth, the most important distinction here is: do you want top of the book data, which gives you the best bid/ask price alongside the quantities offered OR do you care about the full order book, which carries information on where limit orders are placed and with which size. So for every value price can have, you know how much liquidity the market offers there.
+
+While for some, top of book data might be sufficient, it’s generally advisable to go for at least order book depth level 2, since the presence or absence as well as dynamics of liquidity can often be an important input to decision making, especially in fast paced markets. On that note, reliability is a key factor when picking a data provider. The last thing you want is your data feed freezing in the middle of violent market moves while you have a position open.
+
+Prices usually range around $40 per month for level 2 data on the CME group of exchanges for example. This can vary widely depending on which packages you go for though. Personally, I’ve tested multiple providers including dxFeed and Rithmic and while none is perfect, they offer a solid service overall and are very comparable to each other.
+
+Tick data first platforms
+Now simply receiving the data is not enough though, you also need a platform that is built for this type of fast paced, real time updates and that can display the immense amounts of data streaming to your device.
+
+Luckily, there’s a wide range of platforms built for real-time tick data and order flow. Some, like SierraChart, NinjaTrader, and MotiveWave, are excellent for actual execution thanks to their stability, order handling, and advanced order types. Others, like ATAS, shine as visualization tools, offering intuitive footprint charts, order flow analytics, and an easy learning curve.
+
+Each has pros and cons, so many traders combine them: use a dedicated execution platform for placing trades and a specialized visualization platform for analysis. This way, you get the best of both worlds, reliable fills with precise charting insights.
+
+ATAS in particular is a strong choice for beginners. Its clean UI makes complex concepts like delta charts and footprint analysis easier to grasp. They even offer a free tier with delayed data for practice and full free access for crypto trading. I’ve used ATAS in combination with NinjaTrader extensively and think it’s a great entry point into order flow visualisation and scalping grade execution. If you want to see my setup and configuration, let me know and I’ll share more.
+
+Advanced trading platforms like these offer a much wider range of charting functionality and charting types, such as footprint charts, tick charts, delta charts etc. Once the initial setup is done and you’ve gained familiarity with them, they are just as easy to use as any other but offer you much more power for your decision making.

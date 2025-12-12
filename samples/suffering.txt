@@ -1,0 +1,256 @@
+After months at sea, half starved for anything that isn’t gray water and creaking wood, you see her. At first she is only a shape against the dying light, a girl sitting on a black tooth of rock, hair falling over bare shoulders, skin catching the last gold of the sun. You blink, once, twice, certain your mind is inventing her, and then you hear it: a thin, impossibly pure thread of song slipping over the waves, curling into your ears, making the stench of salt and sweat fall away. Each note promises rest, warmth, an end to the endless motion. You don’t shout. You don’t decide. You just feel the wheel tilt in your hands, the ship’s nose turning toward her, toward the rocks you barely register, because something in you has already chosen: you need to get closer…
+
+Press enter or click to view image in full size
+
+Source: https://www.centreofexcellence.com/sirens-in-mythology/
+Sounds dramatic? In this article, we are going to explore the modern day equivalent of the mythical Sirens: a strategy that wins 990 times out of 1000 with tiny drawdowns and feels like free money. The equity curve is smooth, the win rate is near perfect, and the backtest screams positive expectancy.
+
+…yet if you only have ten losing trades, you know very little about how often you really lose and how big those losses can be. Your estimate of expected value is mostly wishful thinking, no matter how pretty the curve looks.
+
+Problem outline
+The problem is not “high win rate is bad”. The problem is that traders treat a high win rate with very few losses as hard evidence of edge, when in reality it means:
+
+You have very sparse data about the frequency of large losses.
+You have very sparse data about the magnitude and structure of those losses.
+You have almost no information about how those losses interact with path dependence, margin and volatility.
+Expected value depends on both the probability of losing and how much you lose when you do. When the losing side of the distribution is barely sampled, your backtest is underpowered exactly where it matters most.
+
+High win rate plus few losers is not a sign of robustness. It is a sign that the backtest tells you almost nothing about the only trades that can blow you up.
+
+Expected value is a joint object, not a win rate
+Expected value is just the probability weighted average of outcomes. For trading, think of it as:
+
+How often you win.
+How much you win on average.
+How often you lose.
+How much you lose on average.
+The backtest is supposed to estimate all four. High win rate strategies tend to compress the first three and hide the fourth:
+
+Win rate looks very high.
+Average win is small and stable.
+Losses are infrequent, irregular and often state dependent.
+That means your estimate of expected value is sitting on top of two fragile quantities:
+
+The true probability of loss.
+The true loss size distribution.
+If you only have 10 losing trades in 1000, there is enormous uncertainty around both. You can pretend the “average loss” is stable, but statistically you are extrapolating from almost no data.
+
+Two separate failure modes
+There are two ways traders fool themselves.
+
+They trust the win rate but ignore that the loss size is essentially unknown.
+This is the classic short volatility or naked options trap. The strategy wins constantly in normal markets. When volatility explodes, losses jump to levels that never appeared in the backtest. Margin models like SPAN explicitly warn about deep out of the money short options creating huge losses in extreme moves, yet these scenarios are rarely simulated in retail testing.
+They trust the loss size but pretend the loss frequency is well known.
+This shows up with defined risk strategies or tight stops. Maximum loss per trade appears bounded, so traders assume the “bad case” is fully understood. In reality, a small change in loss frequency can flip expected value from positive to negative. Empirical work on edges in trading shows that even modest changes in win rate or payoff ratio can completely reverse profitability, especially after costs.
+The point is simple. If you only understand one side of the losers, you do not understand expected value.
+
+Sparse losers mean EV is structurally underidentified
+With 10 losers in 1000 trades:
+
+Your estimate of how often you lose is based on 10 data points.
+Your estimate of how big you lose is based on those same 10 data points.
+Your estimate of the worst case is based on 1 data point.
+Any serious expected value calculation that pretends those numbers are precise is lying to you. Practical guides to options EV make this clear. Expected value is sensitive to both probabilities and payoffs. When payoffs are fat tailed and probabilities are low, small errors in either completely dominate the calculation.
+
+You are not just underestimating risk. You are overestimating how certain you are about your expected value.
+
+Path dependence makes “we have a crash in the data” meaningless
+Even if your test period includes 2008, 2020 or August 2024, you are not done. For path dependent structures like options portfolios, the outcome of a volatility spike depends heavily on:
+
+Days to expiration when the shock hits.
+How far the underlying is from your short strikes at that moment.
+How many positions you have on, and at what sizing, because high win rate encourages scaling.
+How your broker’s margin model responds to that exact combination.
+A volatility expansion when your short puts are 60 days to expiry is a different event than the same move at 20 days. At higher DTE, vega dominates. At lower DTE, gamma and assignment risk explode. The same calendar crash can produce very different PnL paths depending on where your trades sit along the time axis.
+
+So “the backtest includes a crash” means very little if it does not include crashes across many different DTE and position states. With few losers, you generally have one or two specific crash sequences that happen to line up with your rules. That is not robust information. It is a story about one particular path.
+
+Example: 1–1–2
+The 1–1–2 put ratio is a clean case study of how this all goes wrong.
+
+Press enter or click to view image in full size
+
+Source: https://datadrivenoptions.com/1-1-2-put-ratio/
+Structure and payoff
+The classic version on an index future or ETF is:
+
+Buy 1 out of the money put.
+Sell 1 lower strike put.
+Sell 2 even lower strike puts, usually far out of the money.
+You receive a net credit. There is:
+
+No upside risk. If the market rallies, the structure expires worthless and you keep the credit.
+A wide zone where a gentle drift down yields profit.
+Undefined downside risk from the two extra short puts.
+On historical data, especially in grindy bull markets, this looks fantastic:
+
+High win rate, often 95 to 100 percent winners in some backtests.
+Smooth monthly income.
+“Max loss” that rarely shows up in the sample.
+The 1–1–2 is explicitly marketed as a high probability income strategy. Some practitioners report extended periods with no recorded losing trades in certain underlyings and DTE windows.
+
+Where expected value uncertainty explodes
+Look at it through the EV lens.
+
+Average win size is small and well sampled. You collect similar credits again and again.
+Loss frequency appears very low, but that estimate is based on few events.
+Loss magnitude is effectively unknown, because the combination of gap size, IV spike, DTE and margin response that produces a real disaster has not occurred often.
+So your expected value estimate uses:
+
+A precise number for average win.
+A very optimistic estimate of how often you lose.
+A massively understated estimate of how much you lose when the path goes wrong.
+That is how traders end up with a backtest that shows a steady equity curve and a “great” EV, then take a 30 to 100 percent hit in a single cluster of trades when volatility finally expands the wrong way. Public case studies of 1–1–2 traders turning mid five figure accounts into six figures and then vaporizing the gains in a few days during a volatility event are exactly this dynamic playing out.
+
+DTE and path dependence
+Now add your point about DTE.
+
+Suppose you always enter 1–1–2s at 45 to 65 DTE, which is common. The behavior under stress depends a lot on when the shock hits:
+
+If volatility explodes early, when your short puts are still 40–60 DTE, the pain is mostly vega and margin expansion. The entire structure marks against you, but the long put spread has meaningful downside sensitivity and the short puts are usually far from the money. Margin increases, but you still have time, distance to strike, and a functioning bearish hedge via the long put’s delta. It is ugly, but usually survivable if you are not oversized.
+If volatility explodes late, when your short puts are 10–25 DTE, the profile is far more dangerous. Vega is mostly gone and the book is dominated by delta and gamma. A sharp move down can push the underlying quickly through your short strikes, so the single long put is fighting two short puts on a mostly intrinsic basis. The ratio and strike spacing, not theta, now define how much protection you really have. Margin requirements spike exactly as losses accelerate and assignment risk becomes real. This late-cycle vol expansion is structurally the worst case for a 1–1–2 and is what you should size and plan for.
+A backtest that “contains” a particular crash only samples one of those combinations of DTE, distance to strike and open size. It does not tell you how the same shock would treat a similar book at different points in the cycle.
+
+This is why simply saying “my backtest includes 2020, so I am safe” is delusional for path dependent short volatility structures. The state of your book at the moment of stress is as important as the stress itself.
+
+Detection mechanisms
+You cannot eliminate uncertainty, but you can quantify how unreliable your expected value estimate actually is.
+
+1. Negative sample diagnostics
+Treat the losing side of the distribution as a separate object:
+
+Count the number of losing trades.
+Count how many are “large” relative to average winners.
+Count how many occur in distinct volatility and trend regimes.
+If you have single digit or low double digit losses, your estimates of loss frequency and loss magnitude are both extremely weak. That is your first red flag.
+
+2. Bayesian intervals for loss frequency
+Instead of saying “my loss rate is 1 percent”, treat it as a belief with uncertainty.
+
+A simple Bayesian view:
+
+Start with a prior that does not assume absurdly small failure probability.
+Update with observed wins and losses.
+With 990 winners and 10 losers, you will get a posterior range for the true loss rate that is wider than people like to admit. That range should feed directly into a family of expected value estimates:
+
+Best case EV if the true loss rate is at the low end.
+Worst case EV if it is at the high end.
+If modest shifts in assumed loss probability flip your EV from strongly positive to clearly negative, your strategy is fragile. That fragility is essential information.
+
+3. Bayesian or robust estimates of loss magnitude
+Do the same for loss size:
+
+Do not assume the worst loss in your backtest is the worst loss possible.
+Model loss sizes as a distribution, not a single number.
+A simple and practical approach:
+
+Treat observed losses as draws from a heavy tailed distribution.
+Use conservative estimates of the upper tail, for example by focusing on conditional average of the worst 5 or 10 percent of losses rather than the single worst.
+Option risk guides and margin documents repeatedly highlight that deep out of the money short options can show minimal risk in normal scenarios but explode in extreme events. That is a hint that backtested loss sizes are systematically biased downward for those trades.
+
+The takeaway: treat your estimate of the loss tail as “at least this bad, likely worse” unless you have a sufficient number of negative samples.
+
+4. Regime and DTE conditioning
+You also need to understand how losses depend on state:
+
+Break your trades by volatility regime.
+Break them by DTE buckets at entry and at exit.
+Look at loss frequency and magnitude within each bucket.
+For a 1–1–2:
+
+Losses around big downside moves with 20 to 30 DTE remaining are not the same phenomenon as small marking losses during mild pullbacks at 60 DTE.
+If your big losses cluster in a specific corner of the state space, your EV is heavily exposed to how often you visit that corner in future.
+This is where you see that “we survived 2020 in the backtest” might be because your rules were rarely loaded with short premium in the wrong DTE window when the crash hit. That is not a guarantee. That is luck.
+
+5. EV sensitivity analysis
+Finally, treat EV as a function of inputs and stress those inputs:
+
+Vary the loss probability within a realistic interval derived from your Bayesian posterior.
+Vary the loss magnitude by assuming fatter tails than observed.
+Include realistic transaction costs and slippage.
+Research and practitioner writeups on option EV show that once you incorporate costs, many high win rate structures move from mildly positive to flat or negative EV.
+
+If your strategy’s EV collapses under conservative input shifts, the backtest is not a foundation. It is marketing material. And if that’s the bar, a certain Mr. Madoff would be happy to lend you a hand ;)
+
+Fixes you can apply
+1. Upgrade your mental model of the strategy
+You need structural understanding before statistics.
+
+For a 1–1–2 that means knowing in advance:
+
+How PnL responds to price, volatility and time.
+How margin responds to different risk scenarios.
+How DTE changes your vega and gamma exposure.
+SPAN style frameworks literally simulate a range of price and volatility changes to estimate one day worst loss. You do not need that exact engine, but you need your own simplified version of it for the positions you trade.
+
+2. Incorporate scenario and path testing
+Backtests that only replay historical daily closes are not enough.
+
+Add scenario tests that:
+
+Shock price by more than anything seen in your sample.
+Shock implied volatility to crisis levels.
+Shift the timing of those shocks across different DTE.
+Then:
+
+Reprice your positions under those paths.
+Recompute margin.
+See how many years of historical profits vanish in one sequence.
+This directly addresses the joint uncertainty in loss frequency and magnitude. You are extending the data on the losing side in a structured way, rather than naively trusting the limited history.
+
+3. Use conservative EV for sizing, not optimistic EV
+Instead of sizing off the backtest’s point estimate of EV:
+
+Take a conservative combination of higher loss probability and larger loss size from your sensitivity analysis.
+Compute the implied EV under those assumptions.
+Size based on that conservative EV, not the best case.
+This usually cuts your position size and leverage dramatically for high win rate structures. That is the point. You want to survive being wrong about your loss process.
+
+4. Prefer defined or capped risk variants when possible
+If the structural risk is too messy to model, cap it.
+
+For 1–1–2 style trades, that can mean:
+
+Adding extra long puts to cap the downside.
+Using narrower widths or smaller ratios that reduce naked exposure.
+You will sacrifice some income and win rate. You will often improve the robustness of expected value, because the loss magnitude distribution becomes far better behaved and easier to reason about.
+
+5. Extend the dataset intelligently
+You cannot manufacture crashes, but you can:
+
+Test across more underlyings with similar structure.
+Run walk forward tests over multiple non overlapping windows.
+Include recent stress periods explicitly and examine how your rules would have behaved given realistic DTE and exposure.
+The objective is to build a larger, more diverse set of negative samples and stress behaviors. You are not trying to fit the past better. You are trying to see more ways the strategy can fail.
+
+Best practices: when to trust and when not to trust a backtest
+You should distrust a backtest, regardless of win rate, when:
+
+The number of losing trades is small relative to total trades.
+Losses show strong dependence on volatility and DTE, but you have not explicitly modeled this.
+The expected value estimate swings wildly when you nudge loss probability or loss size within reasonable ranges.
+Margin, slippage and liquidity are treated as afterthoughts instead of primary risk drivers.
+You can place conditional trust in a backtest when:
+
+You have a substantial sample of losses across different regimes and DTE states.
+The loss distribution is structurally capped, or at least tightly constrained by design.
+Expected value remains positive across conservative assumptions about loss frequency and magnitude.
+Path and margin dependence are explored through scenario testing, not just hand waved.
+Backtests are not proofs that a strategy is safe or profitable. At best, they are one noisy estimate of expected value and should be treated as such. When information about both the frequency and magnitude of losses is sparse, especially in path dependent setups like 1–1–2s, the backtest tells you almost nothing about the trades that can end your trading career.
+
+The only rational response is to treat pretty equity curves and high win rates as a starting point, then attack the loser side of the distribution until you are convinced that your uncertainty about expected value is small enough to risk real money.
+
+Just because you throw math at something, doesn’t mean you can rely on it. At the end of the day, there is no free lunch. And when a strategy seems to make you money but you don’t really understand why, you’re likely paying a price for it you’re not even conceiving.
+
+Disclaimer: The information provided is for general informational and educational purposes only. It should not be considered financial, investment, or trading advice. Markets are unpredictable, and past performance is not indicative of future results. Always conduct your own research and consult with a qualified professional before making financial decisions.
+
+References
+OptionsTradingIQ, Tom King 1–1–2 Income Strategy, 2025.
+DataDrivenOptions, 1–1–2 Put Ratio Trade, 2023.
+ThetaProfits, 112 Options Trading Strategy: Profit Potential and Risks, 2025.
+CME Group, CME SPAN Methodology Overview, 2025.
+CME Group, SPAN Methodology, 2019.
+NSE Clearing, NSCCL SPAN, 2025.
+Option Alpha, How to Calculate Expected Value in Options Trading, 2023.
+Quantpedia, Volatility Risk Premium Effect, 2025.
+BuildAlpha, Edge in Trading: Professional Guide to Trading Edges, 2025.
